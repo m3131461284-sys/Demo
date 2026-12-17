@@ -1,0 +1,5 @@
+# Demo mode is enabled; disallow indexing while sample data is active.
+User-agent: *
+Disallow: /
+
+Sitemap: https://www.splitzonepk.com/sitemap.xml

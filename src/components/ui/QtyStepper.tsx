@@ -1,0 +1,58 @@
+import { Minus, Plus } from 'lucide-react';
+import { cn } from '../../lib/cn';
+
+interface QtyStepperProps {
+  value: number;
+  min?: number;
+  max: number;
+  onChange: (next: number) => void;
+  label?: string;
+  className?: string;
+}
+
+export function QtyStepper({
+  value,
+  min = 1,
+  max,
+  onChange,
+  label = 'Quantity',
+  className,
+}: QtyStepperProps) {
+  const safeMax = Math.max(min, max);
+
+  return (
+    <div
+      className={cn(
+        'inline-flex items-center rounded-xl border border-sz-mid/25 bg-sz-white',
+        className,
+      )}
+      role="group"
+      aria-label={label}
+    >
+      <button
+        type="button"
+        onClick={() => onChange(Math.max(min, value - 1))}
+        disabled={value <= min}
+        aria-label={`Decrease ${label.toLowerCase()}`}
+        className="inline-flex h-11 w-11 items-center justify-center rounded-l-xl text-sz-deep hover:bg-sz-mist disabled:cursor-not-allowed disabled:text-sz-navy/40"
+      >
+        <Minus className="h-4 w-4" aria-hidden="true" />
+      </button>
+      <span
+        aria-live="polite"
+        className="inline-flex min-w-10 items-center justify-center px-2 text-sm font-semibold text-sz-navy"
+      >
+        {value}
+      </span>
+      <button
+        type="button"
+        onClick={() => onChange(Math.min(safeMax, value + 1))}
+        disabled={value >= safeMax}
+        aria-label={`Increase ${label.toLowerCase()}`}
+        className="inline-flex h-11 w-11 items-center justify-center rounded-r-xl text-sz-deep hover:bg-sz-mist disabled:cursor-not-allowed disabled:text-sz-navy/40"
+      >
+        <Plus className="h-4 w-4" aria-hidden="true" />
+      </button>
+    </div>
+  );
+}

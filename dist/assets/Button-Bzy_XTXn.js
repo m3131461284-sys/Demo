@@ -1,0 +1,1 @@
+import{j as a,e as u}from"./index-Be_nOcf9.js";function m({variant:t="primary",size:s="md",className:o,type:n="button",...r}){return a.jsx("button",{type:n,className:u({variant:t,size:s,className:o}),...r})}export{m as B};
