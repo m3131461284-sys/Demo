@@ -1,6 +1,8 @@
+import { Check, MessageCircle, ShoppingCart } from 'lucide-react';
+import { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { MessageCircle, ShoppingCart } from 'lucide-react';
 import { ILLUSTRATIVE_EQUIPMENT_CAPTION } from '../../data/categories';
+import { siteCopy } from '../../data/copy';
 import { whatsappLink } from '../../lib/whatsappLink';
 import { getBrandById, getCategoryBySlug } from '../../services/catalogueService';
 import { useCartStore } from '../../store/cartStore';
@@ -21,6 +23,10 @@ export function ProductCard({ product, onRequestQuote }: ProductCardProps) {
   const addToCart = useCartStore((s) => s.add);
   const pushToast = useUiStore((s) => s.pushToast);
   const setMiniCartOpen = useUiStore((s) => s.setMiniCartOpen);
+  const bumpCart = useUiStore((s) => s.bumpCart);
+  const triggerFlyToCart = useUiStore((s) => s.triggerFlyToCart);
+  const [addedState, setAddedState] = useState(false);
+  const imgWrapRef = useRef<HTMLAnchorElement>(null);
 
   const brand = getBrandById(product.brandId);
   const category = getCategoryBySlug(product.categorySlug);
@@ -29,11 +35,20 @@ export function ProductCard({ product, onRequestQuote }: ProductCardProps) {
 
   const handleAdd = () => {
     const res = addToCart(product.id, 1);
+    bumpCart();
+    triggerFlyToCart(product.image, imgWrapRef.current);
+
     if (res.addedQty > 0) {
-      pushToast(res.clamped ? 'Added remaining available stock to cart' : 'Added to cart');
-      setMiniCartOpen(true);
+      setAddedState(true);
+      setTimeout(() => setAddedState(false), 1200);
+      pushToast(
+        res.clamped
+          ? 'Added remaining available stock to your cart.'
+          : siteCopy.microcopy.addedToast,
+      );
+      setTimeout(() => setMiniCartOpen(true), 420);
     } else {
-      pushToast('Maximum available stock already in cart', 'info');
+      pushToast('Maximum available stock already in cart.', 'info');
       setMiniCartOpen(true);
     }
   };
@@ -43,17 +58,18 @@ export function ProductCard({ product, onRequestQuote }: ProductCardProps) {
   );
 
   return (
-    <article className="flex h-full flex-col overflow-hidden rounded-2xl bg-sz-white shadow-sm ring-1 ring-sz-mid/10 transition-shadow hover:shadow-md">
+    <article className="group/card flex h-full flex-col overflow-hidden rounded-2xl bg-sz-white shadow-sm ring-1 ring-sz-mid/10 transition-all duration-300 hover:-translate-y-1 hover:shadow-lg">
       <Link
+        ref={imgWrapRef}
         to={`/product/${product.slug}`}
-        className="group relative block aspect-[4/3] overflow-hidden bg-sz-mist"
+        className="relative block aspect-[4/3] overflow-hidden bg-sz-mist"
       >
         <PlaceholderImage
           src={product.image}
           alt={`${product.name} — ${ILLUSTRATIVE_EQUIPMENT_CAPTION}`}
           width={494}
           height={477}
-          className="h-full w-full object-contain p-3 transition-transform group-hover:scale-[1.02]"
+          className="h-full w-full object-contain p-3 transition-transform duration-300 group-hover/card:scale-[1.05]"
         />
         <span className="sr-only">{ILLUSTRATIVE_EQUIPMENT_CAPTION}</span>
       </Link>
@@ -64,7 +80,7 @@ export function ProductCard({ product, onRequestQuote }: ProductCardProps) {
           <span>{category?.name ?? product.categorySlug}</span>
         </div>
 
-        <h3 className="mt-2 mb-0 font-sans text-base font-semibold text-sz-deep">
+        <h3 className="mt-2 mb-0 font-body text-base leading-snug font-semibold text-sz-deep">
           <Link
             to={`/product/${product.slug}`}
             className="text-sz-deep no-underline hover:text-sz-mid hover:underline"
@@ -107,16 +123,25 @@ export function ProductCard({ product, onRequestQuote }: ProductCardProps) {
                 href={whatsappHref}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex min-h-11 w-full items-center justify-center gap-1.5 text-sm font-semibold text-sz-mid no-underline hover:text-sz-deep hover:underline"
+                className="inline-flex min-h-11 w-full items-center justify-center gap-1.5 text-center text-xs font-semibold text-sz-mid no-underline hover:text-sz-deep hover:underline"
               >
-                <MessageCircle className="h-4 w-4" aria-hidden="true" />
-                <span>Ask on WhatsApp</span>
+                <MessageCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span>{siteCopy.microcopy.outOfStock}</span>
               </a>
             </div>
           ) : (
             <Button onClick={handleAdd} className="w-full">
-              <ShoppingCart className="h-4 w-4" aria-hidden="true" />
-              <span>Add to cart</span>
+              {addedState ? (
+                <>
+                  <Check className="h-4 w-4" aria-hidden="true" />
+                  <span>{siteCopy.microcopy.addedButton}</span>
+                </>
+              ) : (
+                <>
+                  <ShoppingCart className="h-4 w-4" aria-hidden="true" />
+                  <span>{siteCopy.microcopy.addToCartButton}</span>
+                </>
+              )}
             </Button>
           )}
         </div>

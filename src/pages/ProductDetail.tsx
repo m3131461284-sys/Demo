@@ -1,3 +1,4 @@
+import { m } from 'motion/react';
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { AddToCart } from '../components/shop/AddToCart';
@@ -12,6 +13,8 @@ import { SeoHead } from '../components/ui/SeoHead';
 import { Skeleton } from '../components/ui/Skeleton';
 import { Tabs } from '../components/ui/Tabs';
 import { companyContent } from '../data/content';
+import { siteCopy } from '../data/copy';
+import { easeSmooth } from '../lib/motion';
 import { buildProductJsonLd } from '../lib/seo';
 import {
   getBrandById,
@@ -30,6 +33,7 @@ export default function ProductDetail() {
   const add = useCartStore((s) => s.add);
   const pushToast = useUiStore((s) => s.pushToast);
   const setMiniCartOpen = useUiStore((s) => s.setMiniCartOpen);
+  const bumpCart = useUiStore((s) => s.bumpCart);
 
   const [product, setProduct] = useState<Product | null>(null);
   const [related, setRelated] = useState<Product[]>([]);
@@ -63,6 +67,7 @@ export default function ProductDetail() {
   if (loading) {
     return (
       <div className="mx-auto max-w-7xl px-4 py-10 md:px-6" aria-busy="true">
+        <p className="mb-4 text-sm font-medium text-sz-navy/75">{siteCopy.microcopy.loading}</p>
         <Skeleton className="h-5 w-64" />
         <div className="mt-6 grid gap-8 lg:grid-cols-2">
           <Skeleton className="aspect-[4/3] w-full" />
@@ -118,7 +123,7 @@ export default function ProductDetail() {
       content: (
         <div className="grid gap-6 md:grid-cols-2">
           <div>
-            <h3 className="m-0 font-sans text-base font-semibold text-sz-deep">
+            <h3 className="m-0 font-body text-base font-semibold text-sz-deep">
               Ideal applications
             </h3>
             <p className="mt-2 mb-0 text-sm text-sz-navy">
@@ -126,7 +131,7 @@ export default function ProductDetail() {
             </p>
           </div>
           <div>
-            <h3 className="m-0 font-sans text-base font-semibold text-sz-deep">
+            <h3 className="m-0 font-body text-base font-semibold text-sz-deep">
               Selection considerations
             </h3>
             <p className="mt-2 mb-0 text-sm text-sz-navy">
@@ -169,7 +174,9 @@ export default function ProductDetail() {
 
         <div className="grid gap-8 lg:grid-cols-2">
           <ProductGallery
-            images={product.gallery && product.gallery.length > 0 ? product.gallery : [product.image]}
+            images={
+              product.gallery && product.gallery.length > 0 ? product.gallery : [product.image]
+            }
             productName={product.name}
           />
 
@@ -177,7 +184,7 @@ export default function ProductDetail() {
             <div className="space-y-2">
               <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
                 <span className="font-semibold text-sz-mid">{brand?.name ?? product.brandId}</span>
-                <span className="text-xs font-semibold text-sz-navy/70">
+                <span className="num text-xs font-semibold text-sz-navy/70">
                   SKU: {product.sku} (Sample)
                 </span>
               </div>
@@ -185,18 +192,24 @@ export default function ProductDetail() {
               <p className="m-0 text-base text-sz-navy/85">{product.summary}</p>
             </div>
 
-            <div className="space-y-3 border-y border-sz-mist py-4">
+            <m.div
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.25, ease: easeSmooth }}
+              className="space-y-3 border-y border-sz-mist py-4"
+            >
               <PriceTag price={product.price} size="lg" />
               <StockBadge qty={product.stockQty} showSampleNote />
               {product.capacityTon !== undefined && (
                 <p className="m-0 text-xs text-sz-navy/80">
-                  Indicative capacity: <span className="font-semibold">{product.capacityTon} Ton</span>{' '}
+                  Indicative capacity:{' '}
+                  <span className="num font-semibold">{product.capacityTon} Ton</span>{' '}
                   <span className="rounded bg-sz-mist px-1.5 py-0.5 text-[11px] font-semibold">
                     Sample data
                   </span>
                 </p>
               )}
-            </div>
+            </m.div>
 
             <AddToCart product={product} onRequestQuote={() => setQuoteOpen(true)} />
           </div>
@@ -258,15 +271,18 @@ export default function ProductDetail() {
             type="button"
             onClick={() => {
               const res = add(product.id, 1);
+              bumpCart();
               pushToast(
-                res.addedQty > 0 ? 'Added to cart' : 'Maximum available stock already in cart',
+                res.addedQty > 0
+                  ? siteCopy.microcopy.addedToast
+                  : 'Maximum available stock already in cart.',
                 res.addedQty > 0 ? 'success' : 'info',
               );
               setMiniCartOpen(true);
             }}
             className={buttonClasses({ variant: 'primary', size: 'md' })}
           >
-            Add to cart
+            {siteCopy.microcopy.addToCartButton}
           </button>
         )}
       </div>

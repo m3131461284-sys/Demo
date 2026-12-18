@@ -1,9 +1,10 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { CheckCircle2 } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useForm, type FieldErrors } from 'react-hook-form';
+import { siteCopy } from '../../data/copy';
 import { enquirySchema, type EnquiryFormValues } from '../../lib/validation';
 import { submitEnquiry } from '../../services/contactService';
+import { DrawnCheck } from '../motion/DrawnCheck';
 import { Button } from './Button';
 import { Input } from './Input';
 import { Select } from './Select';
@@ -12,6 +13,8 @@ interface EnquiryFormProps {
   mode: 'consultation' | 'contact';
   title: string;
   description?: string;
+  initialSubject?: string;
+  initialMessage?: string;
 }
 
 const serviceOptions = [
@@ -23,14 +26,22 @@ const serviceOptions = [
   { value: 'Heating & refrigeration', label: 'Heating & refrigeration' },
 ];
 
-export function EnquiryForm({ mode, title, description }: EnquiryFormProps) {
+export function EnquiryForm({
+  mode,
+  title,
+  description,
+  initialSubject = '',
+  initialMessage = '',
+}: EnquiryFormProps) {
   const [submittedId, setSubmittedId] = useState<string | null>(null);
+  const [shakeTick, setShakeTick] = useState(0);
 
   const {
     register,
     handleSubmit,
     reset,
     setFocus,
+    setValue,
     formState: { errors, isSubmitting },
   } = useForm<EnquiryFormValues>({
     resolver: zodResolver(enquirySchema),
@@ -38,13 +49,19 @@ export function EnquiryForm({ mode, title, description }: EnquiryFormProps) {
       name: '',
       phone: '',
       email: '',
-      subject: '',
+      subject: initialSubject,
       serviceOfInterest: mode === 'consultation' ? 'Commercial systems' : '',
-      message: '',
+      message: initialMessage,
     },
   });
 
+  useEffect(() => {
+    if (initialSubject) setValue('subject', initialSubject);
+    if (initialMessage) setValue('message', initialMessage);
+  }, [initialSubject, initialMessage, setValue]);
+
   const onInvalid = (formErrors: FieldErrors<EnquiryFormValues>) => {
+    setShakeTick((t) => t + 1);
     const firstKey = Object.keys(formErrors)[0] as keyof EnquiryFormValues | undefined;
     if (firstKey) setFocus(firstKey);
   };
@@ -65,19 +82,19 @@ export function EnquiryForm({ mode, title, description }: EnquiryFormProps) {
 
   return (
     <div className="rounded-2xl bg-sz-white p-6 shadow-sm ring-1 ring-sz-mid/10 md:p-8">
-      <h2 className="m-0 font-heading text-xl text-sz-deep sm:text-2xl">{title}</h2>
+      <h2 className="m-0 font-display text-xl text-sz-deep sm:text-2xl">{title}</h2>
       {description && <p className="mt-2 mb-0 text-sm text-sz-navy/85">{description}</p>}
 
       {submittedId ? (
         <div className="mt-6 space-y-4 rounded-2xl bg-sz-mist p-6">
           <div className="flex items-start gap-3">
-            <CheckCircle2 className="mt-0.5 h-6 w-6 shrink-0 text-sz-mid" aria-hidden="true" />
+            <DrawnCheck className="h-8 w-8 shrink-0 text-sz-mid" />
             <div>
-              <p className="m-0 font-heading text-base text-sz-deep">
-                Demo enquiry submitted
+              <p className="m-0 font-display text-base text-sz-deep">
+                {siteCopy.microcopy.contactSuccess}
               </p>
               <p className="mt-1 mb-0 text-sm text-sz-navy">
-                Reference: <span className="font-semibold">{submittedId}</span>. This is a
+                Reference: <span className="num font-semibold">{submittedId}</span>. This is a
                 frontend demo; no email has been sent. Please call or WhatsApp Split Zone directly
                 for live enquiries.
               </p>
@@ -88,7 +105,12 @@ export function EnquiryForm({ mode, title, description }: EnquiryFormProps) {
           </Button>
         </div>
       ) : (
-        <form onSubmit={handleSubmit(onSubmit, onInvalid)} noValidate className="mt-6 space-y-4">
+        <form
+          key={shakeTick}
+          onSubmit={handleSubmit(onSubmit, onInvalid)}
+          noValidate
+          className={`mt-6 space-y-4 ${shakeTick > 0 ? 'sz-shake' : ''}`}
+        >
           <div className="grid gap-4 sm:grid-cols-2">
             <Input
               label="Full name"
@@ -162,7 +184,11 @@ export function EnquiryForm({ mode, title, description }: EnquiryFormProps) {
           </p>
 
           <Button type="submit" size="lg" disabled={isSubmitting}>
-            {isSubmitting ? 'Sending...' : mode === 'consultation' ? 'Request consultation' : 'Send enquiry'}
+            {isSubmitting
+              ? 'Sending...'
+              : mode === 'consultation'
+                ? 'Request consultation'
+                : 'Send enquiry'}
           </Button>
         </form>
       )}

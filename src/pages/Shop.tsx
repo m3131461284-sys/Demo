@@ -1,3 +1,4 @@
+import { AnimatePresence, m } from 'motion/react';
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { SlidersHorizontal, X } from 'lucide-react';
@@ -12,8 +13,10 @@ import { Drawer } from '../components/ui/Drawer';
 import { SeoHead } from '../components/ui/SeoHead';
 import { brands } from '../data/brands';
 import { categories } from '../data/categories';
+import { formatTons } from '../lib/calculateLoad';
 import { formatPrice } from '../lib/formatPrice';
 import {
+  getAvailableCapacities,
   getPriceBounds,
   getProducts,
   type ProductListResult,
@@ -42,7 +45,9 @@ export default function Shop() {
     priceBounds: getPriceBounds(),
   });
 
-  // Read filters from URL (route param takes precedence or merges cleanly)
+  const availableCapacities = useMemo(() => getAvailableCapacities(), []);
+
+  // Read filters from URL
   const selectedCategory = categorySlug || searchParams.get('category') || undefined;
   const selectedBrands = useMemo(() => {
     const raw = searchParams.get('brands');
@@ -50,8 +55,10 @@ export default function Shop() {
   }, [searchParams]);
   const minPriceParam = searchParams.get('minPrice');
   const maxPriceParam = searchParams.get('maxPrice');
+  const capacityParam = searchParams.get('capacity');
   const minPrice = minPriceParam !== null && minPriceParam !== '' ? Number(minPriceParam) : undefined;
   const maxPrice = maxPriceParam !== null && maxPriceParam !== '' ? Number(maxPriceParam) : undefined;
+  const capacity = capacityParam !== null && capacityParam !== '' ? Number(capacityParam) : undefined;
   const inStockOnly = searchParams.get('inStock') === '1';
   const query = searchParams.get('q') ?? '';
   const sort = (searchParams.get('sort') as SortOption) || 'featured';
@@ -62,7 +69,6 @@ export default function Shop() {
     setSearchInput(query);
   }, [query]);
 
-  // Debounce search text into query string
   useEffect(() => {
     const handle = setTimeout(() => {
       if (searchInput === query) return;
@@ -86,6 +92,7 @@ export default function Shop() {
       brands: selectedBrands,
       minPrice,
       maxPrice,
+      capacity,
       inStockOnly,
       query,
       sort,
@@ -99,7 +106,7 @@ export default function Shop() {
     return () => {
       active = false;
     };
-  }, [selectedCategory, selectedBrands, minPrice, maxPrice, inStockOnly, query, sort, page, stockOverrides]);
+  }, [selectedCategory, selectedBrands, minPrice, maxPrice, capacity, inStockOnly, query, sort, page, stockOverrides]);
 
   const updateParams = (mutate: (next: URLSearchParams) => void, targetCategory?: string | null) => {
     const next = new URLSearchParams(searchParams);
@@ -154,6 +161,13 @@ export default function Shop() {
     });
   };
 
+  const handleCapacityChange = (val: number | undefined) => {
+    updateParams((next) => {
+      if (val !== undefined && !Number.isNaN(val)) next.set('capacity', formatTons(val));
+      else next.delete('capacity');
+    });
+  };
+
   const handleInStock = (val: boolean) => {
     updateParams((next) => {
       if (val) next.set('inStock', '1');
@@ -190,6 +204,13 @@ export default function Shop() {
       key: `cat-${activeCategoryObj.slug}`,
       label: `Category: ${activeCategoryObj.name}`,
       onRemove: () => handleCategoryChange(undefined),
+    });
+  }
+  if (capacity !== undefined && !Number.isNaN(capacity)) {
+    activeChips.push({
+      key: `capacity-${capacity}`,
+      label: `Capacity: ${formatTons(capacity)} Ton (Sample)`,
+      onRemove: () => handleCapacityChange(undefined),
     });
   }
   for (const bId of selectedBrands) {
@@ -239,7 +260,7 @@ export default function Shop() {
         description="Browse sample air-conditioning equipment across six categories and nine leading brands from Split Zone."
       />
 
-      <section className="bg-sz-white border-b border-sz-mid/15">
+      <section className="border-b border-sz-mid/15 bg-sz-white">
         <div className="mx-auto max-w-7xl px-4 py-8 md:px-6">
           <Breadcrumbs
             items={
@@ -279,12 +300,15 @@ export default function Shop() {
                 selectedBrands={selectedBrands}
                 minPrice={minPrice}
                 maxPrice={maxPrice}
+                capacity={capacity}
+                availableCapacities={availableCapacities}
                 priceBounds={result.priceBounds}
                 inStockOnly={inStockOnly}
                 onCategoryChange={handleCategoryChange}
                 onBrandToggle={handleBrandToggle}
                 onMinPriceChange={handleMinPrice}
                 onMaxPriceChange={handleMaxPrice}
+                onCapacityChange={handleCapacityChange}
                 onInStockChange={handleInStock}
                 onClearAll={handleClearAll}
               />
@@ -293,14 +317,12 @@ export default function Shop() {
 
           <div className="space-y-6">
             <div className="flex flex-col gap-3 rounded-2xl bg-sz-white p-4 shadow-sm ring-1 ring-sz-mid/10 sm:flex-row sm:items-center sm:justify-between">
-              <SearchBox
-                value={searchInput}
-                onChange={setSearchInput}
-                className="flex-1"
-              />
+              <SearchBox value={searchInput} onChange={setSearchInput} className="flex-1" />
               <div className="flex flex-wrap items-center justify-between gap-3 sm:justify-end">
-                <p className="m-0 text-sm font-semibold text-sz-navy/80" aria-live="polite">
-                  {loading ? 'Loading...' : `${result.total} ${result.total === 1 ? 'product' : 'products'}`}
+                <p className="num m-0 text-sm font-semibold text-sz-navy/80" aria-live="polite">
+                  {loading
+                    ? 'Loading...'
+                    : `${result.total} ${result.total === 1 ? 'product' : 'products'}`}
                 </p>
                 <SortSelect value={sort} onChange={handleSortChange} />
               </div>
@@ -308,17 +330,23 @@ export default function Shop() {
 
             {activeChips.length > 0 && (
               <div className="flex flex-wrap items-center gap-2" aria-label="Active filters">
-                {activeChips.map((chip) => (
-                  <button
-                    key={chip.key}
-                    type="button"
-                    onClick={chip.onRemove}
-                    className="inline-flex min-h-9 items-center gap-1.5 rounded-full bg-sz-white px-3 py-1 text-xs font-semibold text-sz-deep shadow-sm ring-1 ring-sz-mid/25 hover:bg-sz-mist"
-                  >
-                    <span>{chip.label}</span>
-                    <X className="h-3.5 w-3.5" aria-hidden="true" />
-                  </button>
-                ))}
+                <AnimatePresence>
+                  {activeChips.map((chip) => (
+                    <m.button
+                      key={chip.key}
+                      type="button"
+                      initial={{ opacity: 0, scale: 0.9 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      exit={{ opacity: 0, scale: 0.9 }}
+                      transition={{ duration: 0.16 }}
+                      onClick={chip.onRemove}
+                      className="inline-flex min-h-9 items-center gap-1.5 rounded-full bg-sz-white px-3 py-1 text-xs font-semibold text-sz-deep shadow-sm ring-1 ring-sz-mid/25 hover:bg-sz-mist"
+                    >
+                      <span>{chip.label}</span>
+                      <X className="h-3.5 w-3.5" aria-hidden="true" />
+                    </m.button>
+                  ))}
+                </AnimatePresence>
                 <button
                   type="button"
                   onClick={handleClearAll}
@@ -332,6 +360,7 @@ export default function Shop() {
             <ProductGrid
               products={result.items}
               loading={loading}
+              capacityFilter={capacity}
               onClearFilters={handleClearAll}
               onRequestQuote={(p) => setQuoteProduct(p)}
             />
@@ -354,6 +383,7 @@ export default function Shop() {
                     key={pageNum}
                     variant={pageNum === result.page ? 'secondary' : 'outline'}
                     size="sm"
+                    className="num"
                     aria-current={pageNum === result.page ? 'page' : undefined}
                     onClick={() => handlePageChange(pageNum)}
                   >
@@ -405,12 +435,15 @@ export default function Shop() {
           selectedBrands={selectedBrands}
           minPrice={minPrice}
           maxPrice={maxPrice}
+          capacity={capacity}
+          availableCapacities={availableCapacities}
           priceBounds={result.priceBounds}
           inStockOnly={inStockOnly}
           onCategoryChange={handleCategoryChange}
           onBrandToggle={handleBrandToggle}
           onMinPriceChange={handleMinPrice}
           onMaxPriceChange={handleMaxPrice}
+          onCapacityChange={handleCapacityChange}
           onInStockChange={handleInStock}
           onClearAll={handleClearAll}
         />

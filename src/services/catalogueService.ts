@@ -12,6 +12,7 @@ export interface ProductFilters {
   brands?: string[];
   minPrice?: number;
   maxPrice?: number;
+  capacity?: number;
   inStockOnly?: boolean;
   query?: string;
   sort?: SortOption;
@@ -58,6 +59,16 @@ export function getPriceBounds(): { min: number; max: number } {
   };
 }
 
+export function getAvailableCapacities(): number[] {
+  const set = new Set<number>();
+  for (const p of productsRaw as Product[]) {
+    if (typeof p.capacityTon === 'number' && !Number.isNaN(p.capacityTon)) {
+      set.add(p.capacityTon);
+    }
+  }
+  return Array.from(set).sort((a, b) => a - b);
+}
+
 export async function getProducts(filters: ProductFilters = {}): Promise<ProductListResult> {
   const all = getAllHydrated();
   const priceBounds = getPriceBounds();
@@ -79,6 +90,10 @@ export async function getProducts(filters: ProductFilters = {}): Promise<Product
 
   if (typeof filters.maxPrice === 'number' && !Number.isNaN(filters.maxPrice)) {
     filtered = filtered.filter((p) => p.price <= filters.maxPrice!);
+  }
+
+  if (typeof filters.capacity === 'number' && !Number.isNaN(filters.capacity)) {
+    filtered = filtered.filter((p) => p.capacityTon === filters.capacity);
   }
 
   if (filters.inStockOnly) {

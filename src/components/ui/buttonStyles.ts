@@ -13,13 +13,13 @@ export function buttonClasses({
   className?: string;
 }): string {
   const base =
-    'inline-flex items-center justify-center gap-2 rounded-xl font-semibold transition-colors focus-visible:outline-3 focus-visible:outline-sz-sky disabled:cursor-not-allowed disabled:bg-sz-navy/40 disabled:text-sz-white disabled:border-transparent no-underline';
+    'group inline-flex items-center justify-center gap-2 rounded-xl font-semibold transition-all duration-150 active:scale-[0.97] focus-visible:outline-3 focus-visible:outline-sz-sky disabled:cursor-not-allowed disabled:bg-sz-navy/40 disabled:text-sz-white disabled:border-transparent disabled:active:scale-100 no-underline';
 
   const variants: Record<ButtonVariant, string> = {
     primary:
       size === 'sm'
-        ? 'bg-sz-deep text-sz-white hover:bg-sz-mid'
-        : 'bg-sz-mid text-sz-white hover:bg-sz-deep',
+        ? 'sz-btn-sweep bg-sz-deep text-sz-white hover:bg-sz-mid'
+        : 'sz-btn-sweep bg-sz-mid text-sz-white hover:bg-sz-deep',
     secondary: 'bg-sz-deep text-sz-white hover:bg-sz-mid',
     outline: 'border border-sz-deep bg-sz-white text-sz-deep hover:bg-sz-mist',
     outlineLight:

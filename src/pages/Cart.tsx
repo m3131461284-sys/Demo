@@ -1,14 +1,16 @@
+import { AnimatePresence } from 'motion/react';
 import { useEffect, useState } from 'react';
-import { Helmet } from 'react-helmet-async';
 import { Link } from 'react-router-dom';
 import { AlertCircle, ArrowRight, ShoppingCart } from 'lucide-react';
+import { AnimatedNumber } from '../components/motion/AnimatedNumber';
 import { CartLine } from '../components/shop/CartLine';
 import { Breadcrumbs } from '../components/ui/Breadcrumbs';
 import { buttonClasses } from '../components/ui/buttonStyles';
 import { Card } from '../components/ui/Card';
 import { EmptyState } from '../components/ui/EmptyState';
+import { SeoHead } from '../components/ui/SeoHead';
 import { Skeleton } from '../components/ui/Skeleton';
-import { company, DEMO_MODE } from '../config/company';
+import { siteCopy } from '../data/copy';
 import { formatPrice } from '../lib/formatPrice';
 import { getProductsByIds } from '../services/catalogueService';
 import { selectCartSubtotal, useCartStore } from '../store/cartStore';
@@ -52,10 +54,7 @@ export default function Cart() {
 
   return (
     <>
-      <Helmet>
-        <title>Shopping Cart | {company.name}</title>
-        {DEMO_MODE && <meta name="robots" content="noindex" />}
-      </Helmet>
+      <SeoHead title="Shopping Cart" />
 
       <div className="mx-auto max-w-7xl px-4 py-8 md:px-6 md:py-10">
         <Breadcrumbs items={[{ label: 'Home', to: '/' }, { label: 'Cart' }]} />
@@ -81,32 +80,34 @@ export default function Cart() {
         ) : lines.length === 0 ? (
           <EmptyState
             icon={<ShoppingCart className="h-7 w-7" aria-hidden="true" />}
-            title="Your cart is empty"
+            title={siteCopy.microcopy.emptyCartTitle}
             description="Explore our sample catalogue of residential and commercial air conditioners."
             action={
               <Link to="/shop" className={buttonClasses({ variant: 'primary' })}>
-                Continue shopping
+                {siteCopy.microcopy.emptyCartButton}
               </Link>
             }
           />
         ) : (
           <div className="grid gap-8 lg:grid-cols-[1fr_360px]">
             <div className="space-y-4">
-              {lines.map((line) => {
-                const product = productsById.get(line.productId);
-                if (!product) return null;
-                return <CartLine key={line.productId} line={line} product={product} />;
-              })}
+              <AnimatePresence initial={false}>
+                {lines.map((line) => {
+                  const product = productsById.get(line.productId);
+                  if (!product) return null;
+                  return <CartLine key={line.productId} line={line} product={product} />;
+                })}
+              </AnimatePresence>
             </div>
 
             <aside aria-label="Cart summary">
               <Card className="sticky top-24 space-y-5">
-                <h2 className="m-0 font-heading text-xl text-sz-deep">Order summary</h2>
+                <h2 className="m-0 font-display text-xl text-sz-deep">Order summary</h2>
                 <div className="space-y-2 border-y border-sz-mist py-4">
                   <div className="flex items-baseline justify-between">
                     <span className="text-sm font-semibold text-sz-navy">Subtotal</span>
-                    <span className="font-heading text-2xl text-sz-deep">
-                      {formatPrice(subtotal)}
+                    <span className="text-2xl font-bold text-sz-deep">
+                      <AnimatedNumber value={subtotal} format={formatPrice} />
                     </span>
                   </div>
                   <p className="m-0 text-xs font-semibold text-sz-navy/70">
@@ -125,7 +126,7 @@ export default function Cart() {
                     className={buttonClasses({ variant: 'primary', size: 'lg', className: 'w-full' })}
                   >
                     <span>Proceed to checkout</span>
-                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                    <ArrowRight className="sz-arrow-shift h-4 w-4" aria-hidden="true" />
                   </Link>
                   <Link
                     to="/shop"

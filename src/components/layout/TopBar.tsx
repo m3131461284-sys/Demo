@@ -18,7 +18,7 @@ export function TopBar() {
             className="inline-flex items-center gap-1.5 text-sz-white no-underline hover:text-sz-sky"
           >
             <Phone className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>{firstPhone}</span>
+            <span className="num">{firstPhone}</span>
           </a>
           <a
             href={`mailto:${company.email}`}

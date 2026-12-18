@@ -9,6 +9,7 @@ import { VisionMission } from '../components/about/VisionMission';
 import { ContactBand } from '../components/home/ContactBand';
 import { StatsStrip } from '../components/home/StatsStrip';
 import { WhyUs } from '../components/home/WhyUs';
+import { Reveal } from '../components/motion/Reveal';
 import { Breadcrumbs } from '../components/ui/Breadcrumbs';
 import { PlaceholderImage } from '../components/ui/PlaceholderImage';
 import { SeoHead } from '../components/ui/SeoHead';
@@ -24,32 +25,37 @@ export default function About() {
         description="Established in 2004 in Lahore, Split Zone provides domestic and commercial HVACR equipment, copper piping, installation and maintenance support."
       />
 
-      <section className="bg-sz-white border-b border-sz-mid/15">
+      <section className="border-b border-sz-mid/15 bg-sz-white">
         <div className="mx-auto max-w-7xl px-4 py-10 md:px-6">
           <Breadcrumbs items={[{ label: 'Home', to: '/' }, { label: 'About Us' }]} />
-          <h1 className="mt-2 mb-0 text-sz-deep">About {company.name}</h1>
-          <p className="mt-2 mb-0 max-w-2xl text-base text-sz-navy/85">
-            {company.descriptor} · Serving Pakistan since {company.established}.
-          </p>
+          <Reveal>
+            <h1 className="mt-2 mb-0 text-sz-deep">About {company.name}</h1>
+            <p className="mt-2 mb-0 max-w-2xl text-base text-sz-navy/85">
+              {company.descriptor} · Serving Pakistan since{' '}
+              <span className="num">{company.established}</span>.
+            </p>
+          </Reveal>
         </div>
       </section>
 
       <section aria-labelledby="about-overview-heading" className="mx-auto max-w-7xl px-4 py-12 md:px-6">
         <div className="grid items-center gap-8 lg:grid-cols-12">
-          <figure className="m-0 overflow-hidden rounded-2xl bg-sz-white p-4 shadow-sm ring-1 ring-sz-mid/10 lg:col-span-5">
-            <PlaceholderImage
-              src={companyPhotos.premises}
-              alt={companyContent.overview.premisesCaption}
-              width={454}
-              height={626}
-              loading="eager"
-              className="w-full rounded-xl object-cover"
-            />
-            <figcaption className="mt-3 text-xs font-semibold text-sz-navy/80">
-              {companyContent.overview.premisesCaption}
-            </figcaption>
-          </figure>
-          <div className="space-y-4 lg:col-span-7">
+          <Reveal className="lg:col-span-5">
+            <figure className="m-0 overflow-hidden rounded-2xl bg-sz-white p-4 shadow-sm ring-1 ring-sz-mid/10">
+              <PlaceholderImage
+                src={companyPhotos.premises}
+                alt={companyContent.overview.premisesCaption}
+                width={454}
+                height={626}
+                loading="eager"
+                className="w-full rounded-xl object-cover"
+              />
+              <figcaption className="mt-3 text-xs font-semibold text-sz-navy/80">
+                {companyContent.overview.premisesCaption}
+              </figcaption>
+            </figure>
+          </Reveal>
+          <Reveal delay={0.08} className="space-y-4 lg:col-span-7">
             <h2 id="about-overview-heading" className="m-0 text-sz-deep">
               {companyContent.hero.headline}
             </h2>
@@ -58,7 +64,7 @@ export default function About() {
                 {p}
               </p>
             ))}
-          </div>
+          </Reveal>
         </div>
       </section>
 

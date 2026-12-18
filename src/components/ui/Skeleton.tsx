@@ -5,5 +5,5 @@ interface SkeletonProps {
 }
 
 export function Skeleton({ className }: SkeletonProps) {
-  return <div aria-hidden="true" className={cn('animate-pulse rounded-xl bg-sz-mid/15', className)} />;
+  return <div aria-hidden="true" className={cn('sz-skeleton rounded-xl', className)} />;
 }

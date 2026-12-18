@@ -2,6 +2,8 @@ import { Outlet } from 'react-router-dom';
 import { resetAllDemoData } from '../../services/orderService';
 import { selectCartCount, useCartStore } from '../../store/cartStore';
 import { useUiStore } from '../../store/uiStore';
+import { FlyToCartLayer } from '../motion/FlyToCartLayer';
+import { PageTransition } from '../motion/PageTransition';
 import { MiniCart } from '../shop/MiniCart';
 import { ToastViewport } from '../ui/Toast';
 import { DemoBanner } from './DemoBanner';
@@ -35,12 +37,15 @@ export function Layout() {
       <TopBar />
       <Header cartCount={cartCount} onCartClick={() => setMiniCartOpen(true)} />
       <main id="main-content" className="flex-1">
-        <Outlet />
+        <PageTransition>
+          <Outlet />
+        </PageTransition>
       </main>
       <Footer onResetDemoData={handleResetDemoData} />
       <WhatsAppFab />
       <MiniCart />
       <ToastViewport />
+      <FlyToCartLayer />
     </div>
   );
 }

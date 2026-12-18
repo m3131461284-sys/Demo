@@ -1,9 +1,12 @@
+import { m } from 'motion/react';
 import { Link } from 'react-router-dom';
 import { Trash2 } from 'lucide-react';
 import { formatPrice } from '../../lib/formatPrice';
+import { easeSmooth } from '../../lib/motion';
 import { useCartStore } from '../../store/cartStore';
 import { useStockStore } from '../../store/stockStore';
 import type { CartLine as CartLineType, Product } from '../../types';
+import { AnimatedNumber } from '../motion/AnimatedNumber';
 import { Checkbox } from '../ui/Checkbox';
 import { PlaceholderImage } from '../ui/PlaceholderImage';
 import { QtyStepper } from '../ui/QtyStepper';
@@ -24,7 +27,12 @@ export function CartLine({ line, product, compact = false, onNavigate }: CartLin
   const lineTotal = product.price * line.qty;
 
   return (
-    <div
+    <m.div
+      layout
+      initial={{ opacity: 0, y: 8 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, x: -36 }}
+      transition={{ duration: 0.22, ease: easeSmooth }}
       className={`flex gap-4 rounded-2xl bg-sz-white p-4 ring-1 ring-sz-mid/10 ${
         compact ? 'items-start' : 'flex-col sm:flex-row sm:items-center sm:justify-between'
       }`}
@@ -50,12 +58,15 @@ export function CartLine({ line, product, compact = false, onNavigate }: CartLin
             {product.name}
           </Link>
           <p className="m-0 text-xs text-sz-navy/75">
-            Unit price: <span className="font-semibold">{formatPrice(product.price)}</span>{' '}
+            Unit price:{' '}
+            <span className="num font-semibold">{formatPrice(product.price)}</span>{' '}
             <span className="rounded bg-sz-mist px-1.5 py-0.5 text-[10px] font-semibold">
               Sample data
             </span>
           </p>
-          <p className="m-0 text-xs text-sz-navy/70">Available stock: {availableStock} (Sample)</p>
+          <p className="num m-0 text-xs text-sz-navy/70">
+            Available stock: {availableStock} (Sample)
+          </p>
 
           {!compact && (
             <div className="pt-1">
@@ -79,7 +90,9 @@ export function CartLine({ line, product, compact = false, onNavigate }: CartLin
         }`}
       >
         <div className="text-right">
-          <p className="m-0 font-heading text-base text-sz-deep">{formatPrice(lineTotal)}</p>
+          <p className="m-0 text-base font-semibold text-sz-deep">
+            <AnimatedNumber value={lineTotal} format={formatPrice} />
+          </p>
           <p className="m-0 text-[11px] text-sz-navy/70">Sample subtotal</p>
         </div>
 
@@ -95,12 +108,12 @@ export function CartLine({ line, product, compact = false, onNavigate }: CartLin
             type="button"
             onClick={() => remove(product.id)}
             aria-label={`Remove ${product.name} from cart`}
-            className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-sz-mid/20 text-sz-navy/75 hover:border-sz-red hover:bg-sz-mist hover:text-sz-red"
+            className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-sz-mid/20 text-sz-navy/75 transition-colors hover:border-sz-red hover:bg-sz-mist hover:text-sz-red"
           >
             <Trash2 className="h-4 w-4" aria-hidden="true" />
           </button>
         </div>
       </div>
-    </div>
+    </m.div>
   );
 }

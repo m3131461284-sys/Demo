@@ -6,6 +6,7 @@ export interface NavItem {
 export const primaryNav: NavItem[] = [
   { label: 'Home', to: '/' },
   { label: 'Shop', to: '/shop' },
+  { label: 'Size calculator', to: '/calculator' },
   { label: 'Services', to: '/services' },
   { label: 'About', to: '/about' },
   { label: 'Company Profile', to: '/company-profile' },

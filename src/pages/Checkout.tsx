@@ -1,14 +1,16 @@
 import { zodResolver } from '@hookform/resolvers/zod';
+import { Loader2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { Helmet } from 'react-helmet-async';
 import { useForm, type FieldErrors } from 'react-hook-form';
 import { Navigate, useNavigate } from 'react-router-dom';
+import { AnimatedNumber } from '../components/motion/AnimatedNumber';
 import { Breadcrumbs } from '../components/ui/Breadcrumbs';
 import { Button } from '../components/ui/Button';
 import { Card } from '../components/ui/Card';
 import { Checkbox } from '../components/ui/Checkbox';
 import { Input } from '../components/ui/Input';
-import { company, DEMO_MODE } from '../config/company';
+import { SeoHead } from '../components/ui/SeoHead';
+import { siteCopy } from '../data/copy';
 import { formatPrice } from '../lib/formatPrice';
 import { checkoutSchema, type CheckoutFormValues } from '../lib/validation';
 import { getProductsByIds } from '../services/catalogueService';
@@ -22,6 +24,7 @@ export default function Checkout() {
 
   const [productsById, setProductsById] = useState<Map<string, Product>>(new Map());
   const [submitError, setSubmitError] = useState<string | null>(null);
+  const [shakeTick, setShakeTick] = useState(0);
 
   const anyLineInstall = lines.some((l) => l.installationRequested);
 
@@ -64,6 +67,7 @@ export default function Checkout() {
   const subtotal = selectCartSubtotal(lines, (id) => productsById.get(id)?.price ?? 0);
 
   const onInvalid = (formErrors: FieldErrors<CheckoutFormValues>) => {
+    setShakeTick((t) => t + 1);
     const firstKey = Object.keys(formErrors)[0] as keyof CheckoutFormValues | undefined;
     if (firstKey) {
       setFocus(firstKey);
@@ -91,16 +95,14 @@ export default function Checkout() {
       });
       navigate(`/order-confirmation/${order.id}`, { replace: true });
     } catch (err) {
+      setShakeTick((t) => t + 1);
       setSubmitError(err instanceof Error ? err.message : 'Unable to place demo order.');
     }
   };
 
   return (
     <>
-      <Helmet>
-        <title>Checkout | {company.name}</title>
-        {DEMO_MODE && <meta name="robots" content="noindex" />}
-      </Helmet>
+      <SeoHead title="Checkout" />
 
       <div className="mx-auto max-w-7xl px-4 py-8 md:px-6 md:py-10">
         <Breadcrumbs
@@ -111,12 +113,15 @@ export default function Checkout() {
           ]}
         />
         <h1 className="mt-2 mb-2 text-sz-deep">Demo checkout</h1>
-        <p className="mb-8 text-sm text-sz-navy/80">
-          This is a demo. No payment is taken and orders are stored locally in your browser.
-        </p>
+        <p className="mb-8 text-sm text-sz-navy/85">{siteCopy.microcopy.checkoutHelper}</p>
 
         <div className="grid gap-8 lg:grid-cols-[1fr_380px]">
-          <form onSubmit={handleSubmit(onSubmit, onInvalid)} noValidate className="space-y-6">
+          <form
+            key={shakeTick}
+            onSubmit={handleSubmit(onSubmit, onInvalid)}
+            noValidate
+            className={`space-y-6 ${shakeTick > 0 ? 'sz-shake' : ''}`}
+          >
             {submitError && (
               <div
                 role="alert"
@@ -127,7 +132,7 @@ export default function Checkout() {
             )}
 
             <Card className="space-y-4">
-              <h2 className="m-0 font-heading text-lg text-sz-deep">1. Contact details</h2>
+              <h2 className="m-0 font-display text-lg text-sz-deep">1. Contact details</h2>
               <Input
                 label="Full name"
                 required
@@ -159,7 +164,7 @@ export default function Checkout() {
             </Card>
 
             <Card className="space-y-4">
-              <h2 className="m-0 font-heading text-lg text-sz-deep">2. Delivery &amp; installation</h2>
+              <h2 className="m-0 font-display text-lg text-sz-deep">2. Delivery &amp; installation</h2>
               <div className="grid gap-4 sm:grid-cols-2">
                 <Input
                   label="City"
@@ -205,7 +210,7 @@ export default function Checkout() {
             </Card>
 
             <Card className="space-y-4">
-              <h2 className="m-0 font-heading text-lg text-sz-deep">3. Payment preference</h2>
+              <h2 className="m-0 font-display text-lg text-sz-deep">3. Payment preference</h2>
               <fieldset className="space-y-3 border-0 p-0">
                 <legend className="sr-only">Payment preference</legend>
                 <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-sz-mid/25 p-4 hover:bg-sz-mist/50">
@@ -252,14 +257,15 @@ export default function Checkout() {
                 This is a demo. No payment is taken.
               </p>
               <Button type="submit" size="lg" disabled={isSubmitting} className="w-full sm:w-auto">
-                {isSubmitting ? 'Placing demo order...' : 'Place demo order'}
+                {isSubmitting && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
+                <span>{isSubmitting ? 'Placing demo order...' : 'Place demo order'}</span>
               </Button>
             </Card>
           </form>
 
           <aside aria-label="Order summary">
             <Card className="sticky top-24 space-y-4">
-              <h2 className="m-0 font-heading text-xl text-sz-deep">Order summary</h2>
+              <h2 className="m-0 font-display text-xl text-sz-deep">Order summary</h2>
               <ul className="m-0 divide-y divide-sz-mist list-none p-0">
                 {lines.map((line) => {
                   const product = productsById.get(line.productId);
@@ -268,11 +274,11 @@ export default function Checkout() {
                     <li key={line.productId} className="flex items-start justify-between gap-3 py-3">
                       <div className="min-w-0">
                         <p className="m-0 text-sm font-semibold text-sz-deep">{product.name}</p>
-                        <p className="m-0 text-xs text-sz-navy/75">
+                        <p className="num m-0 text-xs text-sz-navy/75">
                           Qty {line.qty} × {formatPrice(product.price)}
                         </p>
                       </div>
-                      <span className="shrink-0 text-sm font-semibold text-sz-navy">
+                      <span className="num shrink-0 text-sm font-semibold text-sz-navy">
                         {formatPrice(product.price * line.qty)}
                       </span>
                     </li>
@@ -282,8 +288,8 @@ export default function Checkout() {
               <div className="border-t border-sz-mist pt-4">
                 <div className="flex items-baseline justify-between">
                   <span className="text-sm font-semibold text-sz-navy">Subtotal (Sample data)</span>
-                  <span className="font-heading text-2xl text-sz-deep">
-                    {formatPrice(subtotal)}
+                  <span className="text-2xl font-bold text-sz-deep">
+                    <AnimatedNumber value={subtotal} format={formatPrice} />
                   </span>
                 </div>
                 <p className="mt-2 mb-0 text-xs text-sz-navy/75">

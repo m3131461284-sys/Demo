@@ -12,7 +12,7 @@ export function PriceTag({ price, className, size = 'sm' }: PriceTagProps) {
     <div className={cn('flex flex-wrap items-baseline gap-2', className)}>
       <span
         className={cn(
-          'font-heading text-sz-deep',
+          'num font-semibold text-sz-deep',
           size === 'lg' ? 'text-2xl sm:text-3xl' : 'text-lg',
         )}
       >

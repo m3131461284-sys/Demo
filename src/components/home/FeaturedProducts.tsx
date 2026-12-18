@@ -1,8 +1,12 @@
+import { ArrowRight } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { siteCopy } from '../../data/copy';
 import { getFeaturedProducts } from '../../services/catalogueService';
 import { useStockStore } from '../../store/stockStore';
 import type { Product } from '../../types';
+import { Reveal } from '../motion/Reveal';
+import { Stagger, StaggerItem } from '../motion/Stagger';
 import { ProductCard } from '../shop/ProductCard';
 import { QuoteRequestModal } from '../shop/QuoteRequestModal';
 import { buttonClasses } from '../ui/buttonStyles';
@@ -30,19 +34,18 @@ export function FeaturedProducts() {
   return (
     <section aria-labelledby="home-featured-heading" className="bg-sz-white py-14">
       <div className="mx-auto max-w-7xl px-4 md:px-6">
-        <div className="flex flex-wrap items-end justify-between gap-4">
+        <Reveal className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <h2 id="home-featured-heading" className="m-0 text-sz-deep">
-              Featured products
+              {siteCopy.featured.heading}
             </h2>
-            <p className="mt-2 mb-0 text-base text-sz-navy/85">
-              Sample equipment listings across domestic and commercial categories.
-            </p>
+            <p className="mt-2 mb-0 text-base text-sz-navy/85">{siteCopy.featured.subline}</p>
           </div>
           <Link to="/shop" className={buttonClasses({ variant: 'primary' })}>
-            View all products
+            <span>{siteCopy.featured.cta}</span>
+            <ArrowRight className="sz-arrow-shift h-4 w-4" aria-hidden="true" />
           </Link>
-        </div>
+        </Reveal>
 
         {loading ? (
           <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
@@ -51,15 +54,16 @@ export function FeaturedProducts() {
             ))}
           </div>
         ) : (
-          <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          <Stagger className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
             {items.map((product) => (
-              <ProductCard
-                key={product.id}
-                product={product}
-                onRequestQuote={(p) => setQuoteProduct(p)}
-              />
+              <StaggerItem key={product.id}>
+                <ProductCard
+                  product={product}
+                  onRequestQuote={(p) => setQuoteProduct(p)}
+                />
+              </StaggerItem>
             ))}
-          </div>
+          </Stagger>
         )}
       </div>
 

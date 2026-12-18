@@ -11,6 +11,7 @@ const OrderConfirmation = lazy(() => import('./pages/OrderConfirmation'));
 const About = lazy(() => import('./pages/About'));
 const Services = lazy(() => import('./pages/Services'));
 const CompanyProfile = lazy(() => import('./pages/CompanyProfile'));
+const Calculator = lazy(() => import('./pages/Calculator'));
 const Contact = lazy(() => import('./pages/Contact'));
 const NotFound = lazy(() => import('./pages/NotFound'));
 
@@ -38,6 +39,7 @@ export function AppRoutes() {
           <Route path="/about" element={<About />} />
           <Route path="/services" element={<Services />} />
           <Route path="/company-profile" element={<CompanyProfile />} />
+          <Route path="/calculator" element={<Calculator />} />
           <Route path="/contact" element={<Contact />} />
           <Route path="*" element={<NotFound />} />
         </Route>

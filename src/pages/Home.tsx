@@ -1,3 +1,4 @@
+import { SizeCalculator } from '../components/calculator/SizeCalculator';
 import { BrandsStrip } from '../components/home/BrandsStrip';
 import { CategoryTiles } from '../components/home/CategoryTiles';
 import { ContactBand } from '../components/home/ContactBand';
@@ -24,6 +25,7 @@ export default function Home() {
 
       <Hero />
       <StatsStrip />
+      <SizeCalculator id="size-calculator" />
       <CategoryTiles />
       <FeaturedProducts />
       <BrandsStrip />

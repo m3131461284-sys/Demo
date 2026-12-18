@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { Check, MessageCircle, ShoppingBag, ShoppingCart } from 'lucide-react';
+import { useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { MessageCircle, ShoppingBag, ShoppingCart } from 'lucide-react';
+import { siteCopy } from '../../data/copy';
 import { whatsappLink } from '../../lib/whatsappLink';
 import { useCartStore } from '../../store/cartStore';
 import { useUiStore } from '../../store/uiStore';
@@ -17,11 +18,15 @@ interface AddToCartProps {
 export function AddToCart({ product, onRequestQuote }: AddToCartProps) {
   const [qty, setQty] = useState(1);
   const [installationRequested, setInstallationRequested] = useState(false);
+  const [addedState, setAddedState] = useState(false);
+  const actionRef = useRef<HTMLDivElement>(null);
 
   const navigate = useNavigate();
   const add = useCartStore((s) => s.add);
   const pushToast = useUiStore((s) => s.pushToast);
   const setMiniCartOpen = useUiStore((s) => s.setMiniCartOpen);
+  const bumpCart = useUiStore((s) => s.bumpCart);
+  const triggerFlyToCart = useUiStore((s) => s.triggerFlyToCart);
 
   const isQuote = product.purchaseMode === 'quote';
   const isOutOfStock = product.stockQty <= 0;
@@ -32,18 +37,28 @@ export function AddToCart({ product, onRequestQuote }: AddToCartProps) {
 
   const handleAdd = () => {
     const res = add(product.id, qty, installationRequested);
+    bumpCart();
+    triggerFlyToCart(product.image, actionRef.current);
+
     if (res.addedQty > 0) {
-      pushToast(res.clamped ? 'Added remaining available stock to cart' : 'Added to cart');
+      setAddedState(true);
+      setTimeout(() => setAddedState(false), 1200);
+      pushToast(
+        res.clamped
+          ? 'Added remaining available stock to your cart.'
+          : siteCopy.microcopy.addedToast,
+      );
+      setTimeout(() => setMiniCartOpen(true), 420);
     } else {
-      pushToast('Maximum available stock already in cart', 'info');
+      pushToast('Maximum available stock already in cart.', 'info');
+      setMiniCartOpen(true);
     }
-    setMiniCartOpen(true);
   };
 
   const handleBuyNow = () => {
     const res = add(product.id, qty, installationRequested);
     if (res.addedQty === 0) {
-      pushToast('Maximum available stock already in cart', 'info');
+      pushToast('Maximum available stock already in cart.', 'info');
     }
     navigate('/checkout');
   };
@@ -73,7 +88,7 @@ export function AddToCart({ product, onRequestQuote }: AddToCartProps) {
   }
 
   return (
-    <div className="space-y-4">
+    <div ref={actionRef} className="space-y-4">
       <Checkbox
         id={`install-${product.id}`}
         label="I would like installation. Split Zone will confirm scope and charges."
@@ -93,7 +108,7 @@ export function AddToCart({ product, onRequestQuote }: AddToCartProps) {
             className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-sz-deep px-5 py-2.5 text-sm font-semibold text-sz-deep no-underline hover:bg-sz-mist"
           >
             <MessageCircle className="h-4 w-4" aria-hidden="true" />
-            <span>Ask on WhatsApp</span>
+            <span>{siteCopy.microcopy.outOfStock}</span>
           </a>
         </div>
       ) : (
@@ -107,8 +122,17 @@ export function AddToCart({ product, onRequestQuote }: AddToCartProps) {
               label="Quantity"
             />
             <Button size="lg" onClick={handleAdd} className="flex-1">
-              <ShoppingCart className="h-5 w-5" aria-hidden="true" />
-              <span>Add to cart</span>
+              {addedState ? (
+                <>
+                  <Check className="h-5 w-5" aria-hidden="true" />
+                  <span>{siteCopy.microcopy.addedButton}</span>
+                </>
+              ) : (
+                <>
+                  <ShoppingCart className="h-5 w-5" aria-hidden="true" />
+                  <span>{siteCopy.microcopy.addToCartButton}</span>
+                </>
+              )}
             </Button>
           </div>
           <div className="flex flex-wrap gap-3">

@@ -1,6 +1,8 @@
+import { AnimatePresence, m } from 'motion/react';
 import { useState } from 'react';
 import { ZoomIn } from 'lucide-react';
 import { ILLUSTRATIVE_EQUIPMENT_CAPTION } from '../../data/categories';
+import { easeSmooth } from '../../lib/motion';
 import { Modal } from '../ui/Modal';
 import { PlaceholderImage } from '../ui/PlaceholderImage';
 
@@ -24,14 +26,25 @@ export function ProductGallery({ images, productName }: ProductGalleryProps) {
           aria-label={`Zoom image for ${productName}`}
           className="group relative flex aspect-[4/3] w-full items-center justify-center overflow-hidden rounded-xl bg-sz-mist"
         >
-          <PlaceholderImage
-            src={activeImage}
-            alt={`${productName} — ${ILLUSTRATIVE_EQUIPMENT_CAPTION}`}
-            width={494}
-            height={477}
-            loading="eager"
-            className="h-full w-full object-contain p-4"
-          />
+          <AnimatePresence mode="wait">
+            <m.div
+              key={activeImage ?? 'empty'}
+              initial={{ opacity: 0.35, scale: 0.98 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0.35 }}
+              transition={{ duration: 0.22, ease: easeSmooth }}
+              className="flex h-full w-full items-center justify-center"
+            >
+              <PlaceholderImage
+                src={activeImage}
+                alt={`${productName} — ${ILLUSTRATIVE_EQUIPMENT_CAPTION}`}
+                width={494}
+                height={477}
+                loading="eager"
+                className="h-full w-full object-contain p-4"
+              />
+            </m.div>
+          </AnimatePresence>
           {activeImage && (
             <span className="absolute right-3 bottom-3 inline-flex items-center gap-1 rounded-lg bg-sz-deep/85 px-2.5 py-1 text-xs font-semibold text-sz-white opacity-90 group-hover:opacity-100">
               <ZoomIn className="h-3.5 w-3.5" aria-hidden="true" />

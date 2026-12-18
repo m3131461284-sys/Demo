@@ -1,5 +1,6 @@
 import { brands } from '../../data/brands';
 import { categories } from '../../data/categories';
+import { formatTons } from '../../lib/calculateLoad';
 import { formatPrice } from '../../lib/formatPrice';
 import { Checkbox } from '../ui/Checkbox';
 
@@ -8,12 +9,15 @@ interface FilterPanelProps {
   selectedBrands: string[];
   minPrice?: number;
   maxPrice?: number;
+  capacity?: number;
+  availableCapacities: number[];
   priceBounds: { min: number; max: number };
   inStockOnly: boolean;
   onCategoryChange: (slug: string | undefined) => void;
   onBrandToggle: (brandId: string) => void;
   onMinPriceChange: (val: number | undefined) => void;
   onMaxPriceChange: (val: number | undefined) => void;
+  onCapacityChange: (val: number | undefined) => void;
   onInStockChange: (val: boolean) => void;
   onClearAll: () => void;
 }
@@ -23,19 +27,22 @@ export function FilterPanel({
   selectedBrands,
   minPrice,
   maxPrice,
+  capacity,
+  availableCapacities,
   priceBounds,
   inStockOnly,
   onCategoryChange,
   onBrandToggle,
   onMinPriceChange,
   onMaxPriceChange,
+  onCapacityChange,
   onInStockChange,
   onClearAll,
 }: FilterPanelProps) {
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between border-b border-sz-mist pb-3">
-        <h2 className="m-0 font-heading text-base text-sz-deep">Filters</h2>
+        <h2 className="m-0 font-display text-base text-sz-deep">Filters</h2>
         <button
           type="button"
           onClick={onClearAll}
@@ -79,6 +86,42 @@ export function FilterPanel({
         </div>
       </fieldset>
 
+      <fieldset className="space-y-2 border-t border-sz-mist pt-5">
+        <legend className="mb-2 text-sm font-semibold text-sz-deep">
+          Capacity (Ton) <span className="text-xs font-normal text-sz-navy/70">(Sample data)</span>
+        </legend>
+        <div className="flex flex-wrap gap-2">
+          <button
+            type="button"
+            onClick={() => onCapacityChange(undefined)}
+            className={`min-h-10 rounded-xl px-3 text-xs font-semibold transition-colors ${
+              capacity === undefined
+                ? 'bg-sz-deep text-sz-white'
+                : 'border border-sz-mid/25 bg-sz-white text-sz-navy hover:bg-sz-mist'
+            }`}
+          >
+            Any
+          </button>
+          {availableCapacities.map((ton) => {
+            const active = capacity === ton;
+            return (
+              <button
+                key={ton}
+                type="button"
+                onClick={() => onCapacityChange(active ? undefined : ton)}
+                className={`num min-h-10 rounded-xl px-3 text-xs font-semibold transition-colors ${
+                  active
+                    ? 'bg-sz-deep text-sz-white'
+                    : 'border border-sz-mid/25 bg-sz-white text-sz-navy hover:bg-sz-mist'
+                }`}
+              >
+                {formatTons(ton)} Ton
+              </button>
+            );
+          })}
+        </div>
+      </fieldset>
+
       <fieldset className="space-y-1 border-t border-sz-mist pt-5">
         <legend className="mb-2 text-sm font-semibold text-sz-deep">Brands</legend>
         <div className="space-y-0.5">
@@ -96,9 +139,9 @@ export function FilterPanel({
 
       <fieldset className="space-y-3 border-t border-sz-mist pt-5">
         <legend className="text-sm font-semibold text-sz-deep">
-          Price range <span className="font-normal text-xs text-sz-navy/70">(Sample PKR)</span>
+          Price range <span className="text-xs font-normal text-sz-navy/70">(Sample PKR)</span>
         </legend>
-        <p className="m-0 text-xs text-sz-navy/75">
+        <p className="num m-0 text-xs text-sz-navy/75">
           Range: {formatPrice(priceBounds.min)} – {formatPrice(priceBounds.max)}
         </p>
         <div className="grid grid-cols-2 gap-2">
@@ -117,7 +160,7 @@ export function FilterPanel({
                 const raw = e.target.value;
                 onMinPriceChange(raw === '' ? undefined : Math.max(0, Number(raw)));
               }}
-              className="min-h-11 w-full rounded-xl border border-sz-mid/25 bg-sz-white px-3 text-sm text-sz-navy"
+              className="num min-h-11 w-full rounded-xl border border-sz-mid/25 bg-sz-white px-3 text-sm text-sz-navy"
             />
           </div>
           <div>
@@ -135,7 +178,7 @@ export function FilterPanel({
                 const raw = e.target.value;
                 onMaxPriceChange(raw === '' ? undefined : Math.max(0, Number(raw)));
               }}
-              className="min-h-11 w-full rounded-xl border border-sz-mid/25 bg-sz-white px-3 text-sm text-sz-navy"
+              className="num min-h-11 w-full rounded-xl border border-sz-mid/25 bg-sz-white px-3 text-sm text-sz-navy"
             />
           </div>
         </div>

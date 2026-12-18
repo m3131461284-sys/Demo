@@ -1,17 +1,28 @@
 import { ExternalLink, Globe, Mail, MapPin, MessageCircle, Phone } from 'lucide-react';
+import { useSearchParams } from 'react-router-dom';
+import { Reveal } from '../components/motion/Reveal';
 import { Breadcrumbs } from '../components/ui/Breadcrumbs';
 import { buttonClasses } from '../components/ui/buttonStyles';
 import { Card } from '../components/ui/Card';
 import { EnquiryForm } from '../components/ui/EnquiryForm';
 import { SeoHead } from '../components/ui/SeoHead';
 import { company } from '../config/company';
+import { siteCopy } from '../data/copy';
+import { parseSurveyParams } from '../lib/calculateLoad';
 import { whatsappLink } from '../lib/whatsappLink';
 
 export default function Contact() {
+  const [searchParams] = useSearchParams();
+  const survey = parseSurveyParams(searchParams);
+
   const mapsHref = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
     company.address,
   )}`;
-  const waHref = whatsappLink('Hello Split Zone, I have an enquiry.');
+  const waHref = whatsappLink(
+    survey?.isSurvey
+      ? `Hello Split Zone, ${survey.message}`
+      : 'Hello Split Zone, I have an enquiry.',
+  );
 
   return (
     <>
@@ -20,14 +31,16 @@ export default function Contact() {
         description="Contact Split Zone on Main Wahdat Road, Lahore by phone, WhatsApp, or email for HVACR equipment, installation and consultation enquiries."
       />
 
-      <section className="bg-sz-white border-b border-sz-mid/15">
+      <section className="border-b border-sz-mid/15 bg-sz-white">
         <div className="mx-auto max-w-7xl px-4 py-10 md:px-6">
           <Breadcrumbs items={[{ label: 'Home', to: '/' }, { label: 'Contact' }]} />
-          <h1 className="mt-2 mb-0 text-sz-deep">Let&apos;s discuss your project</h1>
-          <p className="mt-2 mb-0 max-w-2xl text-base text-sz-navy/85">
-            Connect with us for equipment enquiries, installation requirements and technical
-            consultation.
-          </p>
+          <Reveal>
+            <h1 className="mt-2 mb-0 text-sz-deep">Let&apos;s discuss your project</h1>
+            <p className="mt-2 mb-0 max-w-2xl text-base text-sz-navy/85">
+              Connect with us for equipment enquiries, installation requirements and technical
+              consultation.
+            </p>
+          </Reveal>
         </div>
       </section>
 
@@ -38,7 +51,7 @@ export default function Contact() {
               <div className="flex items-start gap-3">
                 <MapPin className="mt-1 h-5 w-5 shrink-0 text-sz-mid" aria-hidden="true" />
                 <div>
-                  <h2 className="m-0 font-heading text-base text-sz-deep">Head office</h2>
+                  <h2 className="m-0 font-display text-base text-sz-deep">Head office</h2>
                   <p className="mt-1 mb-0 text-sm text-sz-navy">{company.address}</p>
                 </div>
               </div>
@@ -58,14 +71,16 @@ export default function Contact() {
                 <Phone className="mt-1 h-5 w-5 shrink-0 text-sz-mid" aria-hidden="true" />
                 <div className="space-y-2 text-sm">
                   <div>
-                    <h2 className="m-0 font-heading text-base text-sz-deep">Consultation lines</h2>
-                    <p className="mt-1 mb-0 text-sz-navy">
+                    <h2 className="m-0 font-display text-base text-sz-deep">Consultation lines</h2>
+                    <p className="num mt-1 mb-0 text-sz-navy">
                       {company.phones.consultation.join(' · ')}
                     </p>
                   </div>
                   <div>
-                    <h2 className="m-0 font-heading text-base text-sz-deep">Sales &amp; enquiries</h2>
-                    <p className="mt-1 mb-0 text-sz-navy">{company.phones.sales.join(' · ')}</p>
+                    <h2 className="m-0 font-display text-base text-sz-deep">Sales &amp; enquiries</h2>
+                    <p className="num mt-1 mb-0 text-sz-navy">
+                      {company.phones.sales.join(' · ')}
+                    </p>
                   </div>
                 </div>
               </div>
@@ -80,7 +95,7 @@ export default function Contact() {
                     href={waHref}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="font-semibold text-sz-mid no-underline hover:text-sz-deep hover:underline"
+                    className="num font-semibold text-sz-mid no-underline hover:text-sz-deep hover:underline"
                   >
                     {company.phones.whatsapp}
                   </a>
@@ -141,6 +156,8 @@ export default function Contact() {
               mode="contact"
               title="Send an enquiry"
               description="Share your contact details and project question below."
+              initialSubject={survey?.isSurvey ? siteCopy.microcopy.surveySubjectLabel : ''}
+              initialMessage={survey?.message ?? ''}
             />
           </div>
         </div>

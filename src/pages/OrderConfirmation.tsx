@@ -1,13 +1,16 @@
+import { m } from 'motion/react';
 import { useEffect, useState } from 'react';
-import { Helmet } from 'react-helmet-async';
 import { Link, useParams } from 'react-router-dom';
-import { CheckCircle2, MessageCircle, Printer } from 'lucide-react';
+import { MessageCircle, Printer } from 'lucide-react';
+import { DrawnCheck } from '../components/motion/DrawnCheck';
 import { Breadcrumbs } from '../components/ui/Breadcrumbs';
 import { Button } from '../components/ui/Button';
 import { buttonClasses } from '../components/ui/buttonStyles';
 import { Card } from '../components/ui/Card';
-import { company, DEMO_MODE } from '../config/company';
+import { SeoHead } from '../components/ui/SeoHead';
+import { siteCopy } from '../data/copy';
 import { formatPrice } from '../lib/formatPrice';
+import { easeSmooth } from '../lib/motion';
 import { whatsappLink } from '../lib/whatsappLink';
 import { getOrder } from '../services/orderService';
 import type { Order } from '../types';
@@ -37,7 +40,7 @@ export default function OrderConfirmation() {
     return (
       <div className="mx-auto max-w-4xl px-4 py-12 md:px-6">
         <Card>
-          <p className="m-0 text-sz-navy">Loading order confirmation...</p>
+          <p className="m-0 text-sz-navy">{siteCopy.microcopy.loading}</p>
         </Card>
       </div>
     );
@@ -46,16 +49,13 @@ export default function OrderConfirmation() {
   if (!order) {
     return (
       <>
-        <Helmet>
-          <title>Order Not Found | {company.name}</title>
-          {DEMO_MODE && <meta name="robots" content="noindex" />}
-        </Helmet>
+        <SeoHead title="Order Not Found" />
         <div className="mx-auto max-w-3xl px-4 py-16 text-center md:px-6">
           <Card className="space-y-4">
             <h1 className="m-0 text-sz-deep">Order not found</h1>
             <p className="m-0 text-sz-navy">
-              No saved demo order matches reference {orderId}. Orders are stored locally in your
-              browser and cleared when demo data is reset.
+              No saved demo order matches reference <span className="num">{orderId}</span>. Orders
+              are stored locally in your browser and cleared when demo data is reset.
             </p>
             <div className="pt-2">
               <Link to="/shop" className={buttonClasses({ variant: 'primary' })}>
@@ -78,10 +78,7 @@ export default function OrderConfirmation() {
 
   return (
     <>
-      <Helmet>
-        <title>Order {order.id} | {company.name}</title>
-        {DEMO_MODE && <meta name="robots" content="noindex" />}
-      </Helmet>
+      <SeoHead title={`Order ${order.id}`} />
 
       <div className="mx-auto max-w-4xl px-4 py-8 md:px-6 md:py-10">
         <Breadcrumbs
@@ -94,31 +91,31 @@ export default function OrderConfirmation() {
 
         <Card className="space-y-6 p-6 md:p-8">
           <div className="flex items-start gap-4 border-b border-sz-mist pb-6">
-            <CheckCircle2 className="mt-1 h-9 w-9 shrink-0 text-sz-mid" aria-hidden="true" />
+            <DrawnCheck className="mt-1 h-10 w-10 shrink-0 text-sz-mid" />
             <div>
-              <p className="m-0 text-xs font-semibold uppercase tracking-wide text-sz-mid">
-                Demo order received
-              </p>
-              <h1 className="mt-1 mb-0 text-2xl text-sz-deep sm:text-3xl">
-                Order {order.id}
-              </h1>
-              <p className="mt-2 mb-0 text-sm text-sz-navy">
-                What happens next: Split Zone will contact you to confirm availability, delivery and
-                installation.
-              </p>
+              <p className="eyebrow m-0">Demo order received</p>
+              <m.h1
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.2, duration: 0.35, ease: easeSmooth }}
+                className="mt-1 mb-0 text-2xl text-sz-deep sm:text-3xl"
+              >
+                Order <span className="num">{order.id}</span>
+              </m.h1>
+              <p className="mt-2 mb-0 text-sm text-sz-navy">{siteCopy.microcopy.orderConfirmed}</p>
             </div>
           </div>
 
           <div className="grid gap-6 md:grid-cols-2">
             <div className="space-y-1 text-sm">
-              <h2 className="m-0 font-heading text-base text-sz-deep">Customer details</h2>
+              <h2 className="m-0 font-display text-base text-sz-deep">Customer details</h2>
               <p className="m-0 pt-1 font-semibold text-sz-navy">{order.customer.name}</p>
-              <p className="m-0 text-sz-navy">{order.customer.phone}</p>
+              <p className="num m-0 text-sz-navy">{order.customer.phone}</p>
               {order.customer.email && <p className="m-0 text-sz-navy">{order.customer.email}</p>}
             </div>
 
             <div className="space-y-1 text-sm">
-              <h2 className="m-0 font-heading text-base text-sz-deep">Delivery &amp; preferences</h2>
+              <h2 className="m-0 font-display text-base text-sz-deep">Delivery &amp; preferences</h2>
               <p className="m-0 pt-1 text-sz-navy">
                 {order.delivery.address}, {order.delivery.area}, {order.delivery.city}
               </p>
@@ -156,9 +153,9 @@ export default function OrderConfirmation() {
                 {order.lines.map((line) => (
                   <tr key={line.productId}>
                     <td className="py-3 pr-4 font-semibold text-sz-navy">{line.name}</td>
-                    <td className="py-3 px-4 text-sz-navy">{formatPrice(line.unitPrice)}</td>
-                    <td className="py-3 px-4 text-sz-navy">{line.qty}</td>
-                    <td className="py-3 pl-4 text-right font-semibold text-sz-deep">
+                    <td className="num py-3 px-4 text-sz-navy">{formatPrice(line.unitPrice)}</td>
+                    <td className="num py-3 px-4 text-sz-navy">{line.qty}</td>
+                    <td className="num py-3 pl-4 text-right font-semibold text-sz-deep">
                       {formatPrice(line.unitPrice * line.qty)}
                     </td>
                   </tr>
@@ -169,7 +166,7 @@ export default function OrderConfirmation() {
                   <td colSpan={3} className="py-4 pr-4 text-right font-semibold text-sz-deep">
                     Subtotal (Sample data)
                   </td>
-                  <td className="py-4 pl-4 text-right font-heading text-xl text-sz-deep">
+                  <td className="num py-4 pl-4 text-right text-xl font-bold text-sz-deep">
                     {formatPrice(order.subtotal)}
                   </td>
                 </tr>

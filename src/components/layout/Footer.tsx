@@ -3,6 +3,7 @@ import { Globe, Mail, MapPin, Phone, RotateCcw } from 'lucide-react';
 import logo from '../../assets/brand/split-zone-logo.png';
 import { company, DEMO_MODE } from '../../config/company';
 import { footerCategories, primaryNav } from '../../config/nav';
+import { siteCopy } from '../../data/copy';
 
 interface FooterProps {
   onResetDemoData?: () => void;
@@ -45,9 +46,9 @@ export function Footer({ onResetDemoData }: FooterProps) {
                 <span className="block text-xs text-sz-navy">{company.descriptor}</span>
               </div>
             </Link>
-            <p className="m-0 text-sm text-sz-white/90">{company.tagline}</p>
+            <p className="m-0 text-sm text-sz-white/90">{siteCopy.footer.tagline}</p>
             <p className="m-0 text-xs text-sz-white/80">
-              Established {company.established} · Lahore, Pakistan
+              Established <span className="num">{company.established}</span> · Lahore, Pakistan
             </p>
           </div>
 
@@ -93,9 +94,9 @@ export function Footer({ onResetDemoData }: FooterProps) {
               <Phone className="mt-0.5 h-4 w-4 shrink-0 text-sz-sky" aria-hidden="true" />
               <div className="space-y-1">
                 <p className="m-0 text-xs uppercase tracking-wide text-sz-sky">Consultation</p>
-                <p className="m-0">{company.phones.consultation.join(' · ')}</p>
+                <p className="num m-0">{company.phones.consultation.join(' · ')}</p>
                 <p className="m-0 pt-1 text-xs uppercase tracking-wide text-sz-sky">Sales</p>
-                <p className="m-0">{company.phones.sales.join(' · ')}</p>
+                <p className="num m-0">{company.phones.sales.join(' · ')}</p>
               </div>
             </div>
             <p className="m-0 flex items-center gap-2">
